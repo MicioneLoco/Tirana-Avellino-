@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# un solo run alla volta: se ne parte un secondo, aspetta che il primo finisca
+concurrency:
+  group: aggiorna-dati
+  cancel-in-progress: false
+
 jobs:
   aggiorna:
     runs-on: ubuntu-latest
@@ -32,4 +37,7 @@ jobs:
           git config user.email "bot@users.noreply.github.com"
           git add results_sample.csv
           git diff --quiet --cached || git commit -m "Aggiornamento dati automatico"
+          # se nel frattempo qualcuno ha modificato il repository, ci allineiamo
+          # tenendo i nostri dati freschi in caso di conflitto sul csv
+          git pull --rebase -X theirs origin main
           git push
